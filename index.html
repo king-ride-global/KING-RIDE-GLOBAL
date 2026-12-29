@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>King Ride Global - Admin Campaign Sender</title>
+  <style>
+    body { font-family: sans-serif; background: #f4f6f9; padding: 15px; margin: 0; }
+    .box { max-width: 520px; margin: 15px auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    input, select, textarea, button { width: 100%; padding: 10px; margin: 6px 0 12px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
+    button { background: #1a73e8; color: white; font-weight: bold; border: none; cursor: pointer; padding: 12px; }
+    button:hover { background: #1557b0; }
+    button.logout-btn { background: #d93025; padding: 8px; font-size: 13px; margin-top: 0; }
+    label { font-weight: bold; font-size: 14px; display: block; color: #333; }
+    .hint { font-size: 12px; color: #666; margin-top: -8px; margin-bottom: 10px; }
+    .user-bar { background: #e8f0fe; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; color: #1967d2; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<div class="box" id="loginBox">
+  <h3>King Ride Global - Admin Login</h3>
+  <input type="email" id="email" placeholder="Admin Email" dir="ltr">
+  <input type="password" id="password" placeholder="Password" dir="ltr">
+  <button id="loginBtn">Login (لاگ ان کریں)</button>
+  <p id="loginError" style="color:#d93025; font-size:13px; font-weight:bold;"></p>
+</div>
+
+<div class="box" id="campaignBox" style="display:none;">
+  <div class="user-bar" id="userInfo"></div>
+  <button id="logoutBtn" class="logout-btn">Logout (لاگ آؤٹ)</button>
+
+  <h3>نیا میسج / کیمپین بھیجیں</h3>
+  
+  <label>میسج کی قسم (Message Type):</label>
+  <select id="messageType">
+    <option value="campaign">Campaign / Offer (کیمپین / آفر)</option>
+    <option value="policy_update">Policy Update (پالیسی اپڈیٹ)</option>
+    <option value="warning">Warning / Alert (وارننگ / الرٹ)</option>
+  </select>
+
+  <label>کس سطح پر بھیجنا ہے؟ (Recipient Type):</label>
+  <select id="recipientType">
+    <option value="all">سب کو ایک ساتھ (All Users)</option>
+    <option value="country">پورا ملک (Country)</option>
+    <option value="province">صوبہ / ریاست (Province / State)</option>
+    <option value="division">ڈویژن (Division)</option>
+    <option value="district">ضلع (District)</option>
+    <option value="individual">کسی ایک فرد کو (Individual UID)</option>
+  </select>
+
+  <label>ملک منتخب کریں (Country):</label>
+  <select id="countryCode">
+    <option value="PK">Pakistan (PK)</option>
+    <option value="ALL">All Countries (تمام ممالک)</option>
+  </select>
+
+  <label>صوبہ / ریاست منتخب کریں (Province / AJK / GB):</label>
+  <select id="provinceSelect">
+    <option value="ALL">All Provinces (تمام صوبے و ریاست)</option>
+  </select>
+
+  <label>ڈویژن منتخب کریں (Division):</label>
+  <select id="divisionSelect">
+    <option value="ALL">All Divisions (تمام ڈویژن)</option>
+  </select>
+
+  <label>ضلع منتخب کریں (District):</label>
+  <select id="districtSelect">
+    <option value="ALL">All Districts (تمام اضلاع)</option>
+  </select>
+  <div class="hint">اگر ایک سے زیادہ اضلاع لکھنے ہوں تو نیچے باکس میں کوما لگا کر لکھیں (مثلاً MZD, RWP, LHR)، ورنہ خالی چھوڑ دیں:</div>
+  <input type="text" id="multiDistricts" placeholder="Optional: MZD, RWP, LHR" dir="ltr">
+
+  <label>کس عہدے/رول کو بھیجنا ہے؟ (Target Role):</label>
+  <select id="roleSelect">
+    <option value="ALL">All Roles (سب کو: ڈرائیور، کسٹمر، ایڈمن، مینیجر)</option>
+    <option value="driver">Drivers Only (صرف ڈرائیورز)</option>
+    <option value="customer">Customers Only (صرف کسٹمرز)</option>
+    <option value="district_admin">District Admins Only (صرف ڈسٹرکٹ ایڈمن)</option>
+    <option value="manager">Managers Only (صرف مینیجرز)</option>
+    <option value="district_admin,manager">District Admins & Managers (دونوں)</option>
+  </select>
+
+  <label>اگر ایک فرد کو بھیجنا ہو تو UID لکھیں (ورنہ خالی چھوڑیں):</label>
+  <input type="text" id="recipientUid" placeholder="Optional User UID" dir="ltr">
+
+  <label>عنوان (English Subject):</label>
+  <input type="text" id="subEn" placeholder="Enter English Title" dir="ltr">
+
+  <label>عنوان (اردو عنوان):</label>
+  <input type="text" id="subUr" placeholder="اردو عنوان لکھیں">
+
+  <label>پیغام (English Message):</label>
+  <textarea id="msgEn" rows="3" placeholder="Enter English Message" dir="ltr"></textarea>
+
+  <label>پیغام (اردو پیغام):</label>
+  <textarea id="msgUr" rows="3" placeholder="اردو پیغام لکھیں"></textarea>
+
+  <label><input type="checkbox" id="ackReq" style="width:auto;"> یوزر سے OK / تصدیق لازمی لیں (Acknowledgement Required)</label>
+
+  <button id="sendBtn">Send Message (میسج بھیجیں)</button>
+  <p id="status" style="font-weight:bold; margin-top:10px;"></p>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, collection, doc, setDoc, serverTimestamp, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC_vV__0ZklfS0wFHeFGBFNF3eq_G7dq6A",
+    authDomain: "king-ride-5e5a6.firebaseapp.com",
+    databaseURL: "https://king-ride-5e5a6-default-rtdb.firebasedatabase.app",
+    projectId: "king-ride-5e5a6",
+    storageBucket: "king-ride-5e5a6.firebasestorage.app",
+    messagingSenderId: "770177117351",
+    appId: "1:770177117351:web:d07dec62f18557d662ff82",
+    measurementId: "G-8JW3DNHYL6"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const pakistanData = {
+    "AJK": {
+      name: "Azad Jammu & Kashmir (آزاد کشمیر)",
+      divisions: {
+        "MZD_DIV": { name: "Muzaffarabad Division (مظفرآباد)", districts: ["MZD - Muzaffarabad", "HTB - Hattian Bala", "NLM - Neelum"] },
+        "PNC_DIV": { name: "Poonch Division (پونچھ)", districts: ["RWL - Rawalakot (Poonch)", "BGH - Bagh", "HVL - Haveli", "SDN - Sudhanoti"] },
+        "MPR_DIV": { name: "Mirpur Division (میرپور)", districts: ["MPR - Mirpur", "BMB - Bhimber", "KTL - Kotli"] }
+      }
+    },
+    "GB": {
+      name: "Gilgit-Baltistan (گلگت بلتستان)",
+      divisions: {
+        "GLT_DIV": { name: "Gilgit Division", districts: ["GLT - Gilgit", "GZR - Ghizer", "HNZ - Hunza", "NGR - Nagar"] },
+        "BLT_DIV": { name: "Baltistan Division", districts: ["SKD - Skardu", "GNC - Ghanche", "KMG - Kharmang", "SGR - Shigar"] },
+        "DMR_DIV": { name: "Diamer Division", districts: ["DMR - Diamer", "AST - Astore", "DRL - Darel", "TGR_G - Tangir"] }
+      }
+    },
+    "ICT": {
+      name: "Islamabad Capital Territory (اسلام آباد)",
+      divisions: {
+        "ICT_DIV": { name: "Islamabad Division", districts: ["ICT - Islamabad"] }
+      }
+    },
+    "PUNJAB": {
+      name: "Punjab (پنجاب)",
+      divisions: {
+        "RWP_DIV": { name: "Rawalpindi Division", districts: ["RWP - Rawalpindi", "ATK - Attock", "JLM - Jhelum", "CHK - Chakwal", "TLG - Talagang", "MRI - Murree"] },
+        "LHR_DIV": { name: "Lahore Division", districts: ["LHR - Lahore", "KSR - Kasur", "NNS - Nankana Sahib", "SKP - Sheikhupura"] },
+        "GUJ_DIV": { name: "Gujranwala Division", districts: ["GUJ - Gujranwala", "NRW - Narowal", "SKT - Sialkot"] },
+        "GJT_DIV": { name: "Gujrat Division", districts: ["GJT - Gujrat", "HFD - Hafizabad", "MBD - Mandi Bahauddin", "WZD - Wazirabad"] },
+        "FSD_DIV": { name: "Faisalabad Division", districts: ["FSD - Faisalabad", "CHT - Chiniot", "JNG - Jhang", "TTS - Toba Tek Singh"] },
+        "SGD_DIV": { name: "Sargodha Division", districts: ["SGD - Sargodha", "BKR - Bhakkar", "KHB - Khushab", "MWL - Mianwali"] },
+        "SWL_DIV": { name: "Sahiwal Division", districts: ["SWL - Sahiwal", "OKR - Okara", "PKP - Pakpattan"] },
+        "MUX_DIV": { name: "Multan Division", districts: ["MUX - Multan", "KWL - Khanewal", "LDN - Lodhran", "VHR - Vehari"] },
+        "BWP_DIV": { name: "Bahawalpur Division", districts: ["BWP - Bahawalpur", "BWN - Bahawalnagar", "RYK - Rahim Yar Khan"] },
+        "DGK_DIV": { name: "Dera Ghazi Khan Division", districts: ["DGK - Dera Ghazi Khan", "JPR - Jampur", "KTA - Kot Addu", "LYH - Layyah", "MZG - Muzaffargarh", "RJP - Rajanpur", "TNS - Taunsa"] }
+      }
+    },
+    "SINDH": {
+      name: "Sindh (سندھ)",
+      divisions: {
+        "KHI_DIV": { name: "Karachi Division", districts: ["KHI_C - Karachi Central", "KHI_E - Karachi East", "KHI_S - Karachi South", "KHI_W - Karachi West", "KOR - Korangi", "MLR - Malir", "KEM - Keamari"] },
+        "HYD_DIV": { name: "Hyderabad Division", districts: ["HYD - Hyderabad", "BDN - Badin", "DDU - Dadu", "JMS - Jamshoro", "MTR - Matiari", "SJL - Sujawal", "TMK - Tando Muhammad Khan", "TAR - Tando Allahyar", "THT - Thatta"] },
+        "SKZ_DIV": { name: "Sukkur Division", districts: ["SKZ - Sukkur", "GTK - Ghotki", "KHP - Khairpur"] },
+        "LRK_DIV": { name: "Larkana Division", districts: ["LRK - Larkana", "JCB - Jacobabad", "KSM - Kashmore", "QMB - Qambar Shahdadkot", "SHP - Shikarpur"] },
+        "SBA_DIV": { name: "Shaheed Benazirabad Division", districts: ["SBA - Shaheed Benazirabad (Nawabshah)", "NFS - Naushahro Feroze", "SNG - Sanghar"] },
+        "MPK_DIV": { name: "Mirpur Khas Division", districts: ["MPK - Mirpur Khas", "TPR - Tharparkar", "UMK - Umerkot"] }
+      }
+    },
+    "KPK": {
+      name: "Khyber Pakhtunkhwa (خیبر پختونخوا)",
+      divisions: {
+        "PEW_DIV": { name: "Peshawar Division", districts: ["PEW - Peshawar", "CSD - Charsadda", "KHY - Khyber", "MHM - Mohmand", "NSR - Nowshera"] },
+        "MDN_DIV": { name: "Mardan Division", districts: ["MDN - Mardan", "SWB - Swabi"] },
+        "HZR_DIV": { name: "Hazara Division", districts: ["ABT - Abbottabad", "AGR - Allai", "BTG - Battagram", "HRP - Haripur", "KLS - Kolai-Palas", "LKH - Lower Kohistan", "UKH - Upper Kohistan", "MNS - Mansehra", "TGR - Torghar"] },
+        "MLK_DIV": { name: "Malakand Division", districts: ["SWT - Swat", "BJR - Bajaur", "BNR - Buner", "LCT - Lower Chitral", "UCT - Upper Chitral", "LDR - Lower Dir", "UDR - Upper Dir", "MLK - Malakand", "SHG - Shangla"] },
+        "KHT_DIV": { name: "Kohat Division", districts: ["KHT - Kohat", "HNG - Hangu", "KRK - Karak", "KRM - Kurram", "ORK - Orakzai"] },
+        "BNU_DIV": { name: "Bannu Division", districts: ["BNU - Bannu", "LKM - Lakki Marwat", "NWR - North Waziristan"] },
+        "DIK_DIV": { name: "Dera Ismail Khan Division", districts: ["DIK - Dera Ismail Khan", "LSW - Lower South Waziristan", "USW - Upper South Waziristan", "TNK - Tank"] }
+      }
+    },
+    "BALOCHISTAN": {
+      name: "Balochistan (بلوچستان)",
+      divisions: {
+        "QTA_DIV": { name: "Quetta Division", districts: ["QTA - Quetta", "CMN - Chaman", "KLA - Killa Abdullah", "PSN - Pishin"] },
+        "KLT_DIV": { name: "Kalat Division", districts: ["KLT - Kalat", "AWR - Awaran", "HUB - Hub", "KZD - Khuzdar", "LSB - Lasbela", "MST - Mastung", "SRB - Surab"] },
+        "MKR_DIV": { name: "Makran Division", districts: ["KEC - Kech", "GWD - Gwadar", "PJG - Panjgur"] },
+        "NSR_DIV": { name: "Nasirabad Division", districts: ["NSR_B - Nasirabad", "JFR - Jaffarabad", "JLM_B - Jhal Magsi", "KCH - Kachhi", "SBP - Sohbatpur", "UST - Usta Muhammad"] },
+        "SBI_DIV": { name: "Sibi Division", districts: ["SBI - Sibi", "DUK - Duki", "HRN - Harnai", "KHL - Kohlu", "ZRT - Ziarat"] },
+        "ZHB_DIV": { name: "Zhob Division", districts: ["ZHB - Zhob", "BRK - Barkhan", "KLS_B - Killa Saifullah", "LRL - Loralai", "MSK - Musakhel", "SRN - Sherani"] },
+        "RKS_DIV": { name: "Rakhshan Division", districts: ["CHG - Chagai", "KHR - Kharan", "NSK - Nushki", "WSK - Washuk"] }
+      }
+    }
+  };
+
+  const provinceSelect = document.getElementById("provinceSelect");
+  const divisionSelect = document.getElementById("divisionSelect");
+  const districtSelect = document.getElementById("districtSelect");
+
+  Object.entries(pakistanData).forEach(([code, data]) => {
+    const opt = document.createElement("option");
+    opt.value = code;
+    opt.textContent = data.name;
+    provinceSelect.appendChild(opt);
+  });
+
+  provinceSelect.addEventListener("change", () => {
+    divisionSelect.innerHTML = '<option value="ALL">All Divisions (تمام ڈویژن)</option>';
+    districtSelect.innerHTML = '<option value="ALL">All Districts (تمام اضلاع)</option>';
+    const prov = provinceSelect.value;
+    if (prov !== "ALL" && pakistanData[prov]) {
+      Object.entries(pakistanData[prov].divisions).forEach(([divCode, divData]) => {
+        const opt = document.createElement("option");
+        opt.value = divCode;
+        opt.textContent = divData.name;
+        divisionSelect.appendChild(opt);
+      });
+    }
+  });
+
+  divisionSelect.addEventListener("change", () => {
+    districtSelect.innerHTML = '<option value="ALL">All Districts (تمام اضلاع)</option>';
+    const prov = provinceSelect.value;
+    const div = divisionSelect.value;
+    if (prov !== "ALL" && div !== "ALL" && pakistanData[prov]?.divisions[div]) {
+      pakistanData[prov].divisions[div].districts.forEach(distStr => {
+        const distCode = distStr.split(" - ")[0].trim();
+        const opt = document.createElement("option");
+        opt.value = distCode;
+        opt.textContent = distStr;
+        districtSelect.appendChild(opt);
+      });
+    }
+  });
+
+  let userProfile = null;
+
+  onAuthStateChanged(auth, async (user) => {
+    const loginBox = document.getElementById("loginBox");
+    const campaignBox = document.getElementById("campaignBox");
+    const userInfo = document.getElementById("userInfo");
+
+    if (user) {
+      loginBox.style.display = "none";
+      campaignBox.style.display = "block";
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        userProfile = snap.exists() ? snap.data() : { role: "global_admin" };
+        userInfo.textContent = `Logged in: ${user.email} | Role: ${userProfile.role || "N/A"} | UID: ${user.uid}`;
+      } catch (e) {
+        userProfile = { role: "global_admin" };
+        userInfo.textContent = `Logged in: ${user.email} | UID: ${user.uid}`;
+      }
+    } else {
+      userProfile = null;
+      loginBox.style.display = "block";
+      campaignBox.style.display = "none";
+    }
+  });
+
+  document.getElementById("loginBtn").addEventListener("click", async () => {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const errEl = document.getElementById("loginError");
+    errEl.textContent = "";
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+    } catch (err) {
+      errEl.textContent = "Login Error: " + err.message;
+    }
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    await signOut(auth);
+  });
+
+  document.getElementById("sendBtn").addEventListener("click", async () => {
+    const user = auth.currentUser;
+    const statusEl = document.getElementById("status");
+    if (!user) {
+      statusEl.style.color = "#d93025";
+      statusEl.textContent = "پہلے لاگ ان کریں!";
+      return;
+    }
+
+    const messageType = document.getElementById("messageType").value;
+    const recipientType = document.getElementById("recipientType").value;
+    const countryCode = document.getElementById("countryCode").value;
+    const provVal = provinceSelect.value;
+    const divVal = divisionSelect.value;
+    const distVal = districtSelect.value;
+    const multiDistInput = document.getElementById("multiDistricts").value.trim();
+    const roleVal = document.getElementById("roleSelect").value;
+    const recipientUid = document.getElementById("recipientUid").value.trim();
+    const subEn = document.getElementById("subEn").value.trim();
+    const subUr = document.getElementById("subUr").value.trim();
+    const msgEn = document.getElementById("msgEn").value.trim();
+    const msgUr = document.getElementById("msgUr").value.trim();
+    const ackReq = document.getElementById("ackReq").checked;
+
+    if (!subEn && !subUr) {
+      statusEl.style.color = "#d93025";
+      statusEl.textContent = "براہ کرم عنوان (Subject) درج کریں۔";
+      return;
+    }
+
+    let districtIds = [];
+    if (multiDistInput) {
+      districtIds = multiDistInput.split(",").map(s => s.trim().toUpperCase()).filter(Boolean);
+    } else if (distVal !== "ALL") {
+      districtIds = [distVal];
+    }
+
+    let rolesArr = [];
+    if (roleVal !== "ALL") {
+      rolesArr = roleVal.split(",").map(r => r.trim());
+    }
+
+    const newDocRef = doc(collection(db, "admin_messages"));
+    const payload = {
+      messageId: newDocRef.id,
+      senderUid: user.uid,
+      senderRole: userProfile?.role || "global_admin",
+      messageType: messageType,
+      recipientType: recipientType,
+      recipientCountryCode: countryCode,
+      recipientProvinceIds: provVal !== "ALL" ? [provVal] : [],
+      recipientDivisionIds: divVal !== "ALL" ? [divVal] : [],
+      recipientDistrictIds: districtIds,
+      recipientRoles: rolesArr,
+      recipientUid: recipientUid || null,
+      subject: { en: subEn, ur: subUr },
+      body: { en: msgEn, ur: msgUr },
+      acknowledgementRequired: ackReq,
+      status: "active",
+      createdAt: serverTimestamp()
+    };
+
+    try {
+      statusEl.style.color = "#1a73e8";
+      statusEl.textContent = "میسج بھیجا جا رہا ہے...";
+      await setDoc(newDocRef, payload);
+      statusEl.style.color = "#188038";
+      statusEl.textContent = "✅ میسج کامیابی سے بھیج دیا گیا! ID: " + newDocRef.id;
+      document.getElementById("subEn").value = "";
+      document.getElementById("subUr").value = "";
+      document.getElementById("msgEn").value = "";
+      document.getElementById("msgUr").value = "";
+    } catch (err) {
+      statusEl.style.color = "#d93025";
+      statusEl.textContent = "❌ خرابی (Error): " + err.message;
+    }
+  });
+</script>
+
+</body>
+</html>
